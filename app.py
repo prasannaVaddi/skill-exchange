@@ -754,6 +754,8 @@ def request_page():
 # Accept Request
 @app.route('/accept_request/<int:id>', methods=['POST'])
 def accept_request(id):
+    if 'student_id' not in session:
+        return redirect('/login')
 
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -779,6 +781,8 @@ def accept_request(id):
 # Reject Request
 @app.route('/reject_request/<int:id>', methods=['POST'])
 def reject_request(id):
+    if 'student_id' not in session:
+        return redirect('/login')
 
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -920,11 +924,13 @@ def chat(id):
     conn = get_db_connection()
     cursor = conn.cursor()
 
+    now_time = datetime.now().strftime("%I:%M %p")
+
     # Send message (fallback form POST)
     if request.method == 'POST':
         message = request.form.get('message', '').strip()
         client_time = (request.form.get('created_at') or '').strip()
-        now_time = client_time if client_time else datetime.now().strftime("%I:%M %p")
+        now_time = client_time if client_time else now_time
         if message:
             cursor.execute(
                 '''
@@ -1016,30 +1022,10 @@ def chat(id):
 # My Skills
 @app.route('/my_skills')
 def my_skills():
-
     if 'student_id' not in session:
         return redirect('/login')
 
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        '''
-        SELECT skill_name, skill_type
-        FROM skills
-        WHERE student_id=?
-        ''',
-        (session['student_id'],)
-    )
-
-    skills = cursor.fetchall()
-
-    conn.close()
-
-    return render_template(
-        'my_skills.html',
-        skills=skills
-    )
+    return redirect('/add_skill')
 # Existing routes...
 
 @app.route('/about')
